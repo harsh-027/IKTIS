@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import AuthShell from '../components/AuthShell.jsx';
+import GoogleSignInButton from '../components/GoogleSignInButton.jsx';
 
 export default function RegisterPage() {
   const [name, setName] = useState('');
@@ -13,7 +14,7 @@ export default function RegisterPage() {
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { register } = useAuth();
+  const { register, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -48,6 +49,25 @@ export default function RegisterPage() {
     }
   };
 
+  const handleGoogleCredential = async (idToken) => {
+    setError('');
+    if (!termsAccepted || !privacyPolicyAccepted) {
+      setError('Accept the Terms of Service and Privacy Policy before continuing with Google.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await loginWithGoogle({ idToken, termsAccepted: true, privacyPolicyAccepted: true });
+      navigate('/');
+    } catch (err) {
+      const serverMessage = err.response?.data?.error?.message;
+      setError(serverMessage || 'Google registration failed. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <AuthShell
       title="Create your account"
@@ -72,6 +92,13 @@ export default function RegisterPage() {
               <div>{error}</div>
             </div>
           )}
+
+          <GoogleSignInButton onCredential={handleGoogleCredential} onError={setError} disabled={isSubmitting} />
+          <div className="my-5 flex items-center gap-3 text-xs text-white/50" aria-hidden="true">
+            <span className="h-px flex-1 bg-white/15" />
+            <span>or create with email</span>
+            <span className="h-px flex-1 bg-white/15" />
+          </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>

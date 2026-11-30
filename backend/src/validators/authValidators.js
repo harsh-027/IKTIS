@@ -34,6 +34,15 @@ export const loginSchema = z.object({
     .min(1, { message: 'Password is required' }),
 });
 
+export const googleAuthSchema = z.object({
+  idToken: z
+    .string({ required_error: 'Google credential is required' })
+    .min(1, { message: 'Google credential is required' })
+    .max(12000, { message: 'Google credential is invalid' }),
+  termsAccepted: z.boolean().optional().default(false),
+  privacyPolicyAccepted: z.boolean().optional().default(false),
+});
+
 export const changePasswordSchema = z.object({
   currentPassword: z
     .string({ required_error: 'Current password is required' })

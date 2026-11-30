@@ -81,6 +81,19 @@ export function AuthProvider({ children }) {
     return authenticatedUser;
   }, []);
 
+  const loginWithGoogle = useCallback(async (credentials) => {
+    authVersionRef.current += 1;
+    const response = await authApi.googleLogin(credentials);
+    const authenticatedUser = response.data.data.user;
+    userRef.current = authenticatedUser;
+    sharedAuthInitialization = Promise.resolve(authenticatedUser);
+    setUser(authenticatedUser);
+    isInitializedRef.current = true;
+    setIsInitialized(true);
+    setIsLoading(false);
+    return authenticatedUser;
+  }, []);
+
   const register = useCallback(async (userData) => {
     authVersionRef.current += 1;
     const response = await authApi.register(userData);
@@ -136,13 +149,14 @@ export function AuthProvider({ children }) {
     isInitialized,
     isAuthenticated: !!user,
     login,
+    loginWithGoogle,
     register,
     logout,
     updateProfile,
     deleteAccount,
     ensureAuth,
     checkAuth,
-  }), [user, isLoading, isInitialized, login, register, logout, updateProfile, deleteAccount, ensureAuth, checkAuth]);
+  }), [user, isLoading, isInitialized, login, loginWithGoogle, register, logout, updateProfile, deleteAccount, ensureAuth, checkAuth]);
 
   return (
     <AuthContext.Provider value={contextValue}>

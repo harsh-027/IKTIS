@@ -17,6 +17,7 @@ const requirePasswordRecovery = (req, res, next) => {
 router.get('/csrf', authController.getCsrfToken);
 router.post('/register', authLimiter, authController.register);
 router.post('/login', authLimiter, authController.login);
+router.post('/google', authLimiter, authController.googleLogin);
 router.post('/forgot-password', authLimiter, requirePasswordRecovery, authController.forgotPassword);
 router.post('/reset-password', authLimiter, requirePasswordRecovery, authController.resetPassword);
 

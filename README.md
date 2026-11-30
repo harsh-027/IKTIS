@@ -53,6 +53,17 @@ This repository starts with planning documents. The implementation, database sch
 
 Password recovery is disabled by default. To re-enable it after configuring Resend, set `PASSWORD_RECOVERY_ENABLED=true` together with `RESEND_API_KEY` and `RESEND_FROM_EMAIL`.
 
+### Google Sign-In status
+
+Google authentication is currently at the **backend implemented, frontend integration staged but disabled** milestone.
+
+- The backend `/api/auth/google` endpoint verifies Google ID tokens with `google-auth-library` and creates the existing HTTP-only IKTIS session.
+- Google account identity storage and the Prisma migration for the unique Google `sub` identifier are implemented.
+- The official Google Identity Services button is wired into the login and registration pages, but it is disabled by default with `VITE_GOOGLE_AUTH_ENABLED=false`.
+- Google Sign-In must remain disabled until a Google Cloud Web Client ID is configured and end-to-end testing is completed.
+
+To continue this feature later, configure the same Web Client ID in `VITE_GOOGLE_CLIENT_ID` and `GOOGLE_WEB_CLIENT_ID`, set `VITE_GOOGLE_AUTH_ENABLED=true`, apply the Prisma migration, restart the frontend/backend, and test valid tokens, invalid tokens, account conflicts, session creation, and existing password authentication.
+
 ## Local setup (to be completed during implementation)
 
 The final setup commands will be documented after the root scripts, frontend, backend, Prisma schema, and environment variables are implemented. Never commit real `.env` files or secrets.

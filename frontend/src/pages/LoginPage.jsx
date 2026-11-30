@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 import AuthShell from '../components/AuthShell.jsx';
+import GoogleSignInButton from '../components/GoogleSignInButton.jsx';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -10,7 +11,7 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { login } = useAuth();
+  const { login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -25,6 +26,20 @@ export default function LoginPage() {
     } catch (err) {
       const serverMessage = err.response?.data?.error?.message;
       setError(serverMessage || 'Sign in failed. Please check your credentials.');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleGoogleCredential = async (idToken) => {
+    setError('');
+    setIsSubmitting(true);
+    try {
+      await loginWithGoogle({ idToken });
+      navigate('/');
+    } catch (err) {
+      const serverMessage = err.response?.data?.error?.message;
+      setError(serverMessage || 'Google sign in failed. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -58,6 +73,13 @@ export default function LoginPage() {
               <div>{error}</div>
             </div>
           )}
+
+          <GoogleSignInButton onCredential={handleGoogleCredential} onError={setError} disabled={isSubmitting} />
+          <div className="my-5 flex items-center gap-3 text-xs text-white/50" aria-hidden="true">
+            <span className="h-px flex-1 bg-white/15" />
+            <span>or continue with email</span>
+            <span className="h-px flex-1 bg-white/15" />
+          </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>

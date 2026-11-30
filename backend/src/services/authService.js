@@ -1,8 +1,64 @@
 import prisma from '../config/db.js';
 import { generateSessionToken, hashToken, hashPassword, comparePassword } from '../utils/crypto.js';
 import { AppError } from '../utils/errors.js';
+import { OAuth2Client } from 'google-auth-library';
+import { runtimeConfig } from '../config/runtimeConfig.js';
 
 const SESSION_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+const googleClient = new OAuth2Client();
+
+function publicUser(user) {
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    createdAt: user.createdAt,
+  };
+}
+
+async function createSession(userId) {
+  const sessionToken = generateSessionToken();
+  const tokenHash = hashToken(sessionToken);
+  const expiresAt = new Date(Date.now() + SESSION_LIFETIME_MS);
+
+  await prisma.session.create({
+    data: { userId, tokenHash, expiresAt },
+  });
+
+  return { sessionToken, expiresAt };
+}
+
+async function verifyGoogleCredential(idToken) {
+  if (!runtimeConfig.googleWebClientId) {
+    throw new AppError('Google sign-in is not configured.', 503, 'GOOGLE_AUTH_UNAVAILABLE');
+  }
+
+  let payload;
+  try {
+    const ticket = await googleClient.verifyIdToken({
+      idToken,
+      audience: runtimeConfig.googleWebClientId,
+    });
+    payload = ticket.getPayload();
+  } catch {
+    throw new AppError('Google sign-in could not be verified.', 401, 'INVALID_GOOGLE_TOKEN');
+  }
+
+  const issuerIsValid = payload?.iss === 'accounts.google.com' || payload?.iss === 'https://accounts.google.com';
+  const isExpired = !Number.isInteger(payload?.exp) || payload.exp <= Math.floor(Date.now() / 1000);
+  const audienceIsValid = payload?.aud === runtimeConfig.googleWebClientId;
+  const hasRequiredIdentity = typeof payload?.sub === 'string'
+    && payload.sub.length > 0
+    && typeof payload.email === 'string'
+    && payload.email.length > 0
+    && payload.email_verified === true;
+
+  if (!issuerIsValid || isExpired || !audienceIsValid || !hasRequiredIdentity) {
+    throw new AppError('Google sign-in could not be verified.', 401, 'INVALID_GOOGLE_TOKEN');
+  }
+
+  return payload;
+}
 
 /**
  * Register a new landlord user and create an initial active session
@@ -109,6 +165,95 @@ export async function loginUser({ email, password }) {
     sessionToken,
     expiresAt,
   };
+}
+
+/**
+ * Verify a Google ID token, then use the same opaque database-backed session
+ * flow as password authentication. Email matches are never used to auto-link.
+ */
+export async function loginWithGoogle({ idToken, termsAccepted, privacyPolicyAccepted }) {
+  const payload = await verifyGoogleCredential(idToken);
+  const googleSubject = payload.sub;
+  const normalizedEmail = payload.email.trim().toLowerCase();
+
+  const existingGoogleUser = await prisma.user.findUnique({
+    where: { googleSubject },
+  });
+
+  if (existingGoogleUser) {
+    const session = await createSession(existingGoogleUser.id);
+    return {
+      user: publicUser(existingGoogleUser),
+      ...session,
+    };
+  }
+
+  const existingEmailUser = await prisma.user.findUnique({
+    where: { email: normalizedEmail },
+    select: { id: true },
+  });
+
+  if (existingEmailUser) {
+    throw new AppError(
+      'This email already has an IKTIS account. Sign in with your password before linking Google.',
+      409,
+      'GOOGLE_ACCOUNT_CONFLICT'
+    );
+  }
+
+  if (!termsAccepted || !privacyPolicyAccepted) {
+    throw new AppError(
+      'Accept the Terms of Service and Privacy Policy before creating an account with Google.',
+      400,
+      'POLICY_ACCEPTANCE_REQUIRED'
+    );
+  }
+
+  // Google-only accounts receive a random unusable password hash. Password
+  // authentication remains available only through the existing reset flow.
+  const passwordHash = await hashPassword(generateSessionToken());
+  const name = typeof payload.name === 'string' && payload.name.trim().length >= 2
+    ? payload.name.trim().slice(0, 100)
+    : normalizedEmail.split('@')[0].slice(0, 100);
+
+  try {
+    const { user, sessionToken, expiresAt } = await prisma.$transaction(async (tx) => {
+      const sessionExpiresAt = new Date(Date.now() + SESSION_LIFETIME_MS);
+      const createdUser = await tx.user.create({
+        data: {
+          name,
+          email: normalizedEmail,
+          passwordHash,
+          googleSubject,
+          termsAcceptedAt: new Date(),
+          privacyPolicyVersion: '2026-10-29',
+          privacyPolicyAcceptedAt: new Date(),
+        },
+      });
+
+      const sessionTokenValue = generateSessionToken();
+      await tx.session.create({
+        data: {
+          userId: createdUser.id,
+          tokenHash: hashToken(sessionTokenValue),
+          expiresAt: sessionExpiresAt,
+        },
+      });
+
+      return {
+        user: createdUser,
+        sessionToken: sessionTokenValue,
+        expiresAt: sessionExpiresAt,
+      };
+    });
+
+    return { user: publicUser(user), sessionToken, expiresAt };
+  } catch (error) {
+    if (error?.code === 'P2002') {
+      throw new AppError('This Google account is already registered. Please try signing in again.', 409, 'GOOGLE_ACCOUNT_EXISTS');
+    }
+    throw error;
+  }
 }
 
 /**

@@ -35,6 +35,140 @@ body {
   background-color: var(--color-surface);
 }
 
+/* The landing-page preview no longer includes the floating payment toast. */
+[class*="-bottom-7"][class*="-left-7"],
+[class*="max-w-[650px]"] {
+  display: none;
+}
+
+/* Keep section backgrounds distinct without horizontal separator lines. */
+main > section {
+  border: 0 !important;
+}
+
+/* Hide the decorative eyebrow copy above landing-section headings. */
+main > section p.text-xs.font-semibold.uppercase {
+  display: none;
+}
+
+main > section p.text-xs.font-semibold.uppercase + h2 {
+  margin-top: 0 !important;
+}
+
+/* Hide the decorative hero pill above the main headline. */
+main > section:first-child div.inline-flex.items-center.gap-2.rounded-full {
+  display: none;
+}
+
+.illustration-image {
+  width: min(76vw, 34rem) !important;
+  height: auto !important;
+  max-height: none;
+}
+
+@media (min-width: 1024px) {
+  .illustration-image {
+    top: 50% !important;
+    right: 0 !important;
+    transform: translateY(-50%);
+  }
+}
+
+main > section#pricing .max-w-md {
+  position: relative;
+  display: block;
+  max-width: 58rem;
+  min-height: 30rem;
+  overflow: hidden;
+  padding-left: 46%;
+}
+
+main > section#pricing .max-w-md::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1%;
+  width: 48%;
+  background: url('/images/illustrations/IL2.png') center / 100% auto no-repeat;
+  content: '';
+  pointer-events: none;
+}
+
+main > section#faq > div {
+  align-items: start;
+}
+
+main > section#faq > div > :last-child {
+  align-self: start;
+  height: fit-content;
+}
+
+main > section#faq .divide-y {
+  background-color: #fff;
+}
+
+@media (max-width: 767px) {
+  .illustration-image {
+    position: relative !important;
+    top: auto !important;
+    right: auto !important;
+    width: min(90vw, 24rem) !important;
+    max-height: none;
+    margin: 1rem auto 0;
+    transform: none;
+  }
+
+  main > section#pricing .max-w-md {
+    display: block;
+    min-height: 0;
+    padding: 1.75rem;
+    padding-top: 12rem;
+  }
+
+  main > section#pricing .max-w-md::before {
+    top: 1rem;
+    right: 1.5rem;
+    bottom: auto;
+    left: 1.5rem;
+    width: auto;
+    height: 9rem;
+  }
+
+}
+
+main > section:last-of-type > div {
+  isolation: isolate;
+}
+
+main > section:last-of-type > div::after {
+  position: absolute;
+  top: 50%;
+  right: clamp(-2rem, -1vw, -0.75rem);
+  width: clamp(12rem, 22vw, 20rem);
+  height: clamp(14rem, 28vw, 25rem);
+  background: url('/images/illustrations/IL3.png') center / contain no-repeat;
+  content: '';
+  pointer-events: none;
+  transform: translateY(-50%);
+  z-index: 0;
+}
+
+main > section:last-of-type > div > div {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 767px) {
+  main > section:last-of-type > div::after {
+    top: auto;
+    right: 1rem;
+    bottom: 0.75rem;
+    width: 8.5rem;
+    height: 10rem;
+    transform: none;
+  }
+}
+
 /* Material Symbols icon helper */
 .material-symbols-outlined {
   font-family: 'Material Symbols Outlined';
@@ -120,6 +254,17 @@ body {
 
 .iktis-video-landing .font-mono {
   font-family: Inter, system-ui, sans-serif;
+}
+
+.capabilities-background img {
+  opacity: 0.9;
+  object-position: center;
+}
+
+.capabilities-line-overlay {
+  opacity: 0.34;
+  mix-blend-mode: screen;
+  filter: grayscale(1) contrast(1.08);
 }
 
 .pipeline-frame {

@@ -1,6 +1,7 @@
 import {
   registerSchema,
   loginSchema,
+  googleAuthSchema,
   changePasswordSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
@@ -53,6 +54,27 @@ export async function login(req, res, next) {
       data: {
         user,
       },
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+/**
+ * Handle Google Identity Services sign in/registration.
+ * The backend receives and verifies the ID token; no frontend identity fields
+ * are accepted as authoritative.
+ */
+export async function googleLogin(req, res, next) {
+  try {
+    const validatedData = googleAuthSchema.parse(req.body);
+    const { user, sessionToken, expiresAt } = await authService.loginWithGoogle(validatedData);
+
+    res.cookie(SESSION_COOKIE_NAME, sessionToken, getSessionCookieOptions(expiresAt));
+
+    return res.status(200).json({
+      success: true,
+      data: { user },
     });
   } catch (error) {
     next(error);

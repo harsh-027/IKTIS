@@ -1,261 +1,58 @@
 import React from 'react';
-import { Bell, Building2, CalendarClock, Check, ChevronRight, KeyRound, ReceiptText, UserRound } from 'lucide-react';
+import { ArrowRight, Building2, Check, ChevronDown, ChevronUp, CircleDollarSign, FileText, Menu, ReceiptIndianRupee, Sparkles, UsersRound, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ReactLenis } from 'lenis/react';
 import iktisLogo from '../assets/iktis-logo.svg';
 import useReducedMotion from '../hooks/useReducedMotion.js';
 
-function Reveal({ children, delay = 0, className = '' }) {
-  const ref = React.useRef(null);
-  const [visible, setVisible] = React.useState(false);
-  const reduceMotion = useReducedMotion();
-
-  React.useEffect(() => {
-    if (reduceMotion || !ref.current) {
-      setVisible(true);
-      return undefined;
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setVisible(true);
-        observer.disconnect();
-      }
-    }, { threshold: 0.15 });
-    observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, [reduceMotion]);
-
-  return <div ref={ref} className={`${className} transition-[opacity,transform] duration-700 ease-out motion-reduce:transform-none motion-reduce:transition-none ${visible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`} style={{ transitionDelay: `${delay}ms` }}>{children}</div>;
-}
-
-function HeroBackground() {
-  const reduceMotion = useReducedMotion();
-
-  return (
-    <div className="pointer-events-none absolute inset-y-0 left-1/2 z-0 w-screen -translate-x-1/2 overflow-hidden bg-[#0a0a0a]" aria-hidden="true">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_55%_45%,#34404a_0%,#171a1d_45%,#0a0a0a_100%)]" />
-      {!reduceMotion && (
-        <video
-          autoPlay
-          muted
-          playsInline
-          preload="metadata"
-          src="/video/hero-background.mp4"
-          className="absolute inset-0 h-full w-full object-cover"
-        />
-      )}
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,10,10,0.2)_0%,rgba(10,10,10,0.06)_18%,transparent_34%,transparent_66%,rgba(10,10,10,0.12)_82%,rgba(10,10,10,0.22)_100%)]" />
-    </div>
-  );
-}
-
-function Brand() {
-  return <Link to="/" className="flex items-center gap-2.5 text-white" aria-label="IKTIS home"><img src={iktisLogo} alt="" className="h-7 w-7 object-contain" /><span className="font-display text-xl font-medium tracking-tight">iktis</span></Link>;
-}
-
-const capabilities = [
-  ['01', 'Property overview', 'Keep each property, room and occupancy detail organised in one place.'],
-  ['02', 'Rent tracking', 'See what is due, paid and outstanding across your portfolio.'],
-  ['03', 'Clear records', 'Keep tenant, payment and receipt information close at hand.'],
+const features = [
+  [Building2, '01', 'See the whole portfolio', 'Properties, rooms, occupancy and availability in one grounded view.'],
+  [UsersRound, '02', 'Keep tenant context', 'Connect people to rooms, charges and notes without hunting through tabs.'],
+  [ReceiptIndianRupee, '03', 'Make rent visible', 'Record full or partial payments and know exactly what is still outstanding.'],
+];
+const faqs = [
+  ['Is IKTIS built for small landlords?', 'Yes. IKTIS is designed for independent property owners and small rental portfolios that need clarity without an accounting suite.'],
+  ['Can I record partial rent payments?', 'Yes. Record full or partial payments in INR and keep the remaining balance attached to the right monthly charge.'],
+  ['Do tenants need to create an account?', 'No. IKTIS is your operating workspace. Keep tenant records and rent activity organized without adding another app for tenants.'],
+  ['Does IKTIS support multiple properties?', 'Yes. Add properties, rooms and tenants as your portfolio grows, then see the important totals from one dashboard.'],
 ];
 
-const pipelineSteps = [
-  { icon: Building2, title: 'Add property', subtitle: 'Property record' },
-  { icon: UserRound, title: 'Add tenant', subtitle: 'Tenant profile' },
-  { icon: CalendarClock, title: 'Rent due', subtitle: 'Charge created' },
-];
+const illustrations = {
+  eco: '/images/illustrations/IL1.png',
+};
 
-const pipelineTimeline = [900, 1900, 800, 1900, 800, 1900, 800, 1900, 800, 1900];
-
-function usePipelinePhase(reduceMotion) {
-  const [phase, setPhase] = React.useState(reduceMotion ? pipelineTimeline.length : 0);
-
-  React.useEffect(() => {
-    if (reduceMotion) {
-      setPhase(pipelineTimeline.length);
-      return undefined;
-    }
-
-    let cancelled = false;
-    let timer;
-    let nextPhase = 0;
-    const advance = () => {
-      if (cancelled) return;
-      setPhase(nextPhase);
-      if (nextPhase >= pipelineTimeline.length) {
-        timer = window.setTimeout(() => {
-          nextPhase = 0;
-          advance();
-        }, 1800);
-        return;
-      }
-      timer = window.setTimeout(() => {
-        nextPhase += 1;
-        advance();
-      }, pipelineTimeline[nextPhase]);
-    };
-    advance();
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [reduceMotion]);
-
-  return phase;
+function Reveal({ children, className = '', delay = 0 }) {
+  const ref = React.useRef(null); const [visible, setVisible] = React.useState(false); const reduceMotion = useReducedMotion();
+  React.useEffect(() => { if (reduceMotion || !ref.current) { setVisible(true); return undefined; } const observer = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { setVisible(true); observer.disconnect(); } }, { threshold: 0.12 }); observer.observe(ref.current); return () => observer.disconnect(); }, [reduceMotion]);
+  return <div ref={ref} className={`${className} transition-[opacity,transform] duration-700 ease-out ${visible ? 'translate-y-0 opacity-100' : 'translate-y-6 opacity-0'}`} style={{ transitionDelay: `${delay}ms` }}>{children}</div>;
+}
+function Brand({ dark = false }) { return <Link to="/" className={`flex items-center gap-2.5 ${dark ? 'text-[#06111c]' : 'text-white'}`} aria-label="IKTIS home"><img src={iktisLogo} alt="" className="h-7 w-7 object-contain" /><span className="font-display text-xl font-medium tracking-tight">iktis</span></Link>; }
+function DashboardPreview() {
+  const stats = [['Collected', '₹84,500', '+12.4%'], ['Outstanding', '₹18,200', '6 tenants'], ['Occupancy', '92%', '24 / 26 rooms']];
+  return <div className="relative mx-auto w-full max-w-[650px] rotate-[1.2deg] rounded-[1.5rem] border border-[#263743] bg-[#10202c] p-3 shadow-[0_30px_80px_rgba(6,17,28,0.28)] sm:p-4"><div className="rounded-[1rem] border border-[#dedbd2] bg-[#fffdf8] p-4 text-[#06111c] sm:p-5"><div className="flex items-center justify-between border-b border-[#dedbd2] pb-4"><div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#68747b]">Portfolio overview</p><p className="mt-1 text-lg font-medium tracking-tight">Good morning, Arjun</p></div><span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#ffad69] text-xs font-bold">AS</span></div><div className="grid gap-3 py-4 sm:grid-cols-3">{stats.map(([label, value, note]) => <div key={label} className="rounded-xl border border-[#dedbd2] bg-white p-3"><p className="text-[10px] uppercase tracking-[0.12em] text-[#778087]">{label}</p><p className="mt-2 text-xl font-semibold tracking-tight">{value}</p><p className="mt-1 text-[10px] text-[#35845d]">{note}</p></div>)}</div><div className="rounded-xl border border-[#dedbd2] bg-white p-4"><div className="flex items-center justify-between"><div><p className="text-sm font-medium">Monthly collection</p><p className="mt-1 text-xs text-[#778087]">April 2026</p></div><span className="rounded-full bg-[#fff0df] px-2.5 py-1 text-[10px] font-semibold text-[#a95e21]">This month</span></div><div className="mt-5 flex h-28 items-end gap-2 sm:gap-4">{[38,54,48,72,64,82,94,76,88,100,90,108].map((height, index) => <div key={index} className="flex flex-1 flex-col justify-end"><div className={`rounded-t-md ${index === 11 ? 'bg-[#ffad69]' : 'bg-[#cbd6d9]'}`} style={{ height: `${height}%` }} /></div>)}</div><div className="mt-2 flex justify-between text-[9px] text-[#9aa0a2]"><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span></div></div></div><div className="absolute -bottom-7 -left-7 hidden items-center gap-3 rounded-xl border border-[#d9d0c2] bg-[#fffdf8] px-4 py-3 text-[#06111c] shadow-xl sm:flex"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#d9f3e4] text-[#35845d]"><Check size={16} /></span><div><p className="text-xs font-semibold">Payment recorded</p><p className="mt-0.5 text-[10px] text-[#778087]">Room 204 · just now</p></div></div></div>;
 }
 
-function PipelineNode({ icon: Icon, title, subtitle, state }) {
-  return (
-    <div className={`pipeline-node ${state === 'active' ? 'is-active' : ''} ${state === 'complete' ? 'is-complete' : ''}`}>
-      <div className="pipeline-node-icon"><Icon size={20} strokeWidth={1.8} /></div>
-      <div className="min-w-0">
-        <p className="truncate text-[14px] font-medium text-white/90">{title}</p>
-        <p className="mt-1 truncate text-[11px] text-white/40">{subtitle}</p>
-      </div>
-      {state === 'complete' && <span className="pipeline-node-success" aria-label="Complete"><Check size={9} strokeWidth={3} /></span>}
-    </div>
-  );
-}
-
-function PipelineConnector({ state }) {
-  const lineState = `${state === 'active' ? 'is-active' : ''} ${state === 'complete' ? 'is-complete' : ''}`;
-  return <div className="pipeline-connector" aria-hidden="true"><svg viewBox="0 0 42 2" preserveAspectRatio="none"><line x1="0" y1="1" x2="42" y2="1" pathLength="1" className={`pipeline-svg-line ${lineState}`} /></svg></div>;
-}
-
-function PipelineBranch({ entryState, notifyState, dealState }) {
-  const lineClass = (state) => `pipeline-svg-line ${state === 'active' ? 'is-active' : ''} ${state === 'complete' ? 'is-complete' : ''}`;
-  return (
-    <div className="pipeline-branch" aria-hidden="true">
-      <svg viewBox="0 0 38 128" preserveAspectRatio="none">
-        <path d="M0 64 H8" pathLength="1" className={lineClass(entryState)} />
-        <path d="M8 64 C15 64 12 29 24 29 H38" pathLength="1" className={lineClass(notifyState)} />
-        <path d="M8 64 C15 64 12 99 24 99 H38" pathLength="1" className={lineClass(dealState)} />
-      </svg>
-    </div>
-  );
-}
-
-function PipelineSection() {
-  const reduceMotion = useReducedMotion();
-  const phase = usePipelinePhase(reduceMotion);
-  const nodeState = (index) => (phase > index * 2 + 1 ? 'complete' : phase === index * 2 + 1 ? 'active' : 'idle');
-  const connectorState = (index) => (phase > index * 2 + 2 ? 'complete' : phase === index * 2 + 2 ? 'active' : 'idle');
-  const entryState = phase >= 8 ? 'complete' : phase >= 6 ? 'active' : 'idle';
-  const outputState = phase >= 8 ? 'complete' : phase === 7 ? 'active' : 'idle';
-  const notifyState = outputState;
-  const dealState = outputState;
-
-  return (
-    <section aria-label="IKTIS workflow pipeline" className="relative bg-[#0a0a0a] px-5 py-20 sm:px-8 sm:py-28 md:px-12">
-      <div className="mx-auto max-w-[1440px]">
-        <div className="pipeline-frame">
-          <div className="pipeline-grid" aria-hidden="true" />
-          <div className="pipeline-scroll">
-            <div className="pipeline-flow">
-              {pipelineSteps.map((step, index) => (
-                <React.Fragment key={step.title}>
-                  <PipelineNode {...step} state={nodeState(index)} />
-                  {index < pipelineSteps.length - 1 && <PipelineConnector state={connectorState(index)} />}
-                </React.Fragment>
-              ))}
-
-              <PipelineBranch entryState={entryState} notifyState={notifyState} dealState={dealState} />
-
-              <div className="pipeline-outputs">
-                <PipelineNode icon={Bell} title="Send reminder" subtitle="Tenant notice" state={notifyState} />
-                <PipelineNode icon={ReceiptText} title="Update ledger" subtitle="Payment record" state={dealState} />
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export default function LandingPage() {
-  const reduceMotion = useReducedMotion();
-  const lenisOptions = React.useMemo(() => ({
-    autoRaf: true,
-    lerp: 0.12,
-    smoothWheel: true,
-    syncTouch: false,
-    anchors: true,
-  }), []);
-
-  if (reduceMotion) return <LandingExperience />;
-  return <ReactLenis root options={lenisOptions}><LandingExperience /></ReactLenis>;
+function Illustration({ className = '' }) {
+  return <img src={illustrations.eco} alt="IKTIS property management illustration" loading="eager" className={`illustration-image pointer-events-none select-none object-contain ${className}`} />;
 }
 
 function LandingExperience() {
-  return (
-    <div className="iktis-video-landing relative min-h-screen overflow-clip bg-[#0a0a0a] font-sans text-white selection:bg-white/20">
-      <div className="relative z-10">
-        <header className="fixed inset-x-0 top-0 z-50 border-b border-white/15 bg-black/15 backdrop-blur-md">
-          <div className="mx-auto flex max-w-[1440px] items-center justify-between px-5 py-4 sm:px-8 md:px-12">
-            <nav className="hidden items-center gap-8 text-sm text-white/85 md:flex lg:gap-10" aria-label="Primary navigation">
-              <Reveal delay={100}><a href="#capabilities" className="hover:text-white">Rent management</a></Reveal>
-            </nav>
-            <Reveal><Brand /></Reveal>
-            <div className="flex items-center gap-3">
-              <Reveal delay={300}><Link to="/login" className="hidden text-sm text-white/85 hover:text-white md:inline">Sign in</Link></Reveal>
-              <Reveal delay={400}><Link to="/register" className="rounded-md border border-white bg-white px-4 py-2 text-xs text-black backdrop-blur-md transition-colors duration-300 hover:bg-white/85 sm:px-5 sm:text-sm">Get started</Link></Reveal>
-            </div>
-          </div>
-        </header>
-
-        <main>
-          <section className="relative isolate mx-auto flex min-h-screen max-w-[1440px] flex-col justify-between bg-[#0a0a0a] px-5 pb-12 pt-28 sm:px-8 sm:pb-12 sm:pt-32 md:min-h-[100svh] md:px-12 md:pb-16">
-            <HeroBackground />
-            <div className="relative z-10 flex flex-col justify-between gap-8 sm:flex-row">
-              <div className="space-y-2">
-                {['PROPERTY MANAGEMENT', 'RENT TRACKING', 'TENANT RECORDS'].map((label, index) => <Reveal key={label} delay={150 + index * 120}><p className="font-mono text-xs uppercase tracking-[0.15em] text-black drop-shadow-none">/ {label}</p></Reveal>)}
-              </div>
-              <Reveal delay={300} className="max-w-xs sm:text-right"><p className="text-lg leading-relaxed text-black drop-shadow-none sm:text-xl">A clearer way to manage your properties, tenants and rent.</p></Reveal>
-            </div>
-
-            <div className="relative z-10 flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
-              <div>
-                <Reveal delay={150}><div className="mb-5 inline-flex border-l-2 border-black bg-white/90 px-3 py-1.5 text-black backdrop-blur-md"><span className="font-mono text-[11px] uppercase tracking-[0.15em]">Property management, made clear</span></div></Reveal>
-                <Reveal delay={280}><h1 className="font-display text-5xl font-normal leading-[1.05] tracking-tight text-white drop-shadow-lg sm:text-6xl lg:text-7xl">Your home.<br />In your hands.</h1></Reveal>
-              </div>
-              <Reveal delay={420} className="w-full max-w-sm">
-                <div className="flex items-center gap-4 rounded-xl border border-white/15 bg-white/15 p-4 backdrop-blur-md">
-                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-white/10"><KeyRound size={28} strokeWidth={1.5} /></div>
-                  <div className="min-w-0 space-y-1.5 pr-1">
-                    <p className="text-sm font-medium text-white">Your rental portfolio</p>
-                    <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-white/65">One considered workspace</p>
-                    <Link to="/register" className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-white px-4 py-2 text-xs font-medium text-black transition-colors duration-300 hover:bg-white/85">Create your account <ChevronRight size={14} /></Link>
-                  </div>
-                </div>
-              </Reveal>
-            </div>
-          </section>
-
-          <PipelineSection />
-
-          <section id="capabilities" className="mx-auto flex min-h-screen max-w-[1440px] flex-col justify-between gap-16 px-5 pb-12 pt-28 sm:px-8 sm:pb-12 sm:pt-32 md:min-h-[100svh] md:px-12 md:pb-16">
-            <div className="flex flex-col justify-between gap-8 sm:flex-row">
-              <Reveal delay={120}><div className="inline-flex border-l-2 border-white bg-white/15 px-3 py-1.5 backdrop-blur-md"><span className="font-mono text-[11px] uppercase tracking-[0.15em]">A clearer view of every home</span></div></Reveal>
-              <Reveal delay={220} className="max-w-sm sm:text-right"><p className="text-lg leading-relaxed text-white drop-shadow-md sm:text-xl">Stay on top of the details that keep a rental portfolio running smoothly.</p></Reveal>
-            </div>
-
-            <div className="flex flex-1 flex-col justify-end gap-12 md:flex-row md:items-end md:justify-between md:gap-16">
-              <div className="max-w-xl">
-                <Reveal delay={180}><h2 className="text-5xl font-normal leading-[1.05] tracking-tight drop-shadow-lg sm:text-6xl lg:text-7xl">Manage with<br />more clarity.</h2></Reveal>
-                <Reveal delay={320}><p className="mt-6 max-w-md text-sm leading-relaxed text-white/80 drop-shadow-md sm:text-base">From property and tenant details to rent and payments, IKTIS brings the essentials together so you can make each next step with confidence.</p></Reveal>
-              </div>
-
-              <div className="w-full max-w-md rounded-2xl border border-white/15 bg-white/10 px-5 backdrop-blur-md sm:px-6">
-                {capabilities.map(([number, title, body], index) => <Reveal key={number} delay={300 + index * 110}><article className={`flex gap-5 py-5 ${index < capabilities.length - 1 ? 'border-b border-white/15' : ''}`}><span className="pt-1 font-mono text-[11px] tracking-[0.15em] text-white/55">{number}</span><div className="flex-1"><h3 className="flex items-center justify-between text-base font-medium text-white sm:text-lg">{title}<ChevronRight size={16} className="text-white/40 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:text-white" /></h3><p className="mt-1.5 text-sm leading-relaxed text-white/70">{body}</p></div></article></Reveal>)}
-              </div>
-            </div>
-          </section>
-        </main>
-
-        <footer className="relative z-10 flex flex-col items-start justify-between gap-4 border-t border-white/15 bg-black/20 px-5 py-6 text-xs text-white/60 sm:flex-row sm:items-center sm:px-8 md:px-12"><Brand /><div className="flex flex-wrap gap-5"><Link to="/privacy" className="hover:text-white">Privacy</Link><Link to="/terms" className="hover:text-white">Terms</Link><span>© {new Date().getFullYear()} IKTIS</span></div></footer>
-      </div>
-    </div>
-  );
+  const [menuOpen, setMenuOpen] = React.useState(false); const [openFaq, setOpenFaq] = React.useState(0);
+  return <div className="overflow-clip bg-[#fef9ef] text-[#06111c] selection:bg-[#ffad69]/40">
+    <div className="bg-[#06111c] px-5 py-2.5 text-center text-[11px] font-medium tracking-[0.08em] text-[#fef9ef] sm:text-xs">BUILT FOR LANDLORDS WHO LIKE TO STAY AHEAD <span className="mx-2 text-[#ffad69]">·</span> SIMPLE RENT OPERATIONS, CLEARER DAYS</div>
+    <header className="relative z-50 border-b border-[#dedbd2] bg-[#fef9ef]/90 backdrop-blur-md"><div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-10"><Brand dark /><nav className="hidden items-center gap-8 text-sm text-[#536069] md:flex"><a href="#features">What it does</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav><div className="hidden items-center gap-5 text-sm md:flex"><Link to="/login" className="text-[#536069]">Sign in</Link><Link to="/register" className="rounded-full bg-[#ffad69] px-5 py-2.5 font-semibold text-[#21160e] transition-transform hover:-translate-y-0.5">Get started <ArrowRight className="ml-1 inline" size={14} /></Link></div><button type="button" onClick={() => setMenuOpen(!menuOpen)} className="rounded-full p-2 md:hidden" aria-label="Toggle menu">{menuOpen ? <X size={20} /> : <Menu size={20} />}</button></div>{menuOpen && <nav className="border-t border-[#dedbd2] px-5 py-4 md:hidden"><a href="#features" onClick={() => setMenuOpen(false)} className="block py-2 text-sm">What it does</a><a href="#pricing" onClick={() => setMenuOpen(false)} className="block py-2 text-sm">Pricing</a><Link to="/register" className="mt-3 block rounded-full bg-[#ffad69] px-5 py-3 text-center text-sm font-semibold">Get started</Link></nav>}</header>
+    <main>
+      <section className="relative overflow-hidden border-b border-[#dedbd2]"><div className="absolute -right-24 top-20 h-80 w-80 rounded-full bg-[#ffad69]/20 blur-3xl" /><div className="absolute -left-32 bottom-0 h-72 w-72 rounded-full bg-[#b4d7d5]/30 blur-3xl" /><div className="relative mx-auto grid max-w-7xl items-center gap-16 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-[0.88fr_1.12fr] lg:px-10 lg:py-32"><Reveal><div><div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#d8cdbd] bg-white/60 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.15em] text-[#a95e21]"><Sparkles size={13} /> Rent management, made clear</div><h1 className="max-w-2xl text-5xl font-medium leading-[0.98] tracking-[-0.055em] sm:text-7xl">Run every rental with a <span className="text-[#bc6d2b]">clearer view.</span></h1><p className="mt-7 max-w-lg text-lg leading-8 text-[#58636a]">IKTIS brings properties, tenants, charges and payments into one steady workspace—so you spend less time chasing details.</p><div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center"><Link to="/register" className="inline-flex items-center justify-center rounded-full bg-[#06111c] px-6 py-3.5 text-sm font-semibold text-white shadow-lg transition-transform hover:-translate-y-0.5">Start managing clearly <ArrowRight className="ml-2" size={16} /></Link><a href="#features" className="inline-flex items-center justify-center rounded-full px-5 py-3.5 text-sm font-semibold text-[#536069]">See what’s inside <ChevronDown className="ml-1" size={16} /></a></div><div className="mt-9 flex items-center gap-3 text-xs text-[#68747b]"><span className="flex -space-x-2"><span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#fef9ef] bg-[#b4d7d5] text-[9px] font-bold">RK</span><span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#fef9ef] bg-[#ffcf9f] text-[9px] font-bold">MS</span><span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#fef9ef] bg-[#c7c4ee] text-[9px] font-bold">AP</span></span><span>For focused property owners</span></div></div></Reveal><Reveal delay={160} className="relative lg:pt-8"><Illustration src={illustrations.eco} alt="Organic blue and green illustration of connected buildings and technology" className="absolute -right-8 -top-20 h-48 w-48 opacity-70 mix-blend-multiply sm:-right-12 sm:-top-24 sm:h-64 sm:w-64" /><DashboardPreview /></Reveal></div></section>
+      <section className="border-b border-[#dedbd2] bg-white/45"><div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-5 py-9 sm:grid-cols-4 sm:px-8 lg:px-10">{[['1 view','for your whole portfolio'],['₹','built for Indian rent flows'],['0 guesswork','when balances are due'],['1 calm','place to keep records']].map(([value, label]) => <div key={value}><p className="text-2xl font-medium tracking-tight">{value}</p><p className="mt-1 text-xs text-[#68747b]">{label}</p></div>)}</div></section>
+      <section className="mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:px-10 lg:py-32"><Reveal><div className="grid gap-10 lg:grid-cols-[0.72fr_1.28fr] lg:gap-24"><div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#a95e21]">The monthly tangle</p><h2 className="mt-5 text-4xl font-medium leading-tight tracking-[-0.04em] sm:text-5xl">When rent lives everywhere, nothing feels settled.</h2></div><div className="grid gap-4 sm:grid-cols-3">{[['↗','Scattered records','Spreadsheets, chats and notebooks drift apart.'],['?','Unclear balances','A partial payment becomes a fresh puzzle.'],['!','Late follow-up','The next action hides inside the noise.']].map(([mark,title,text]) => <div key={title} className="rounded-2xl border border-[#dedbd2] bg-white/70 p-5"><p className="text-2xl">{mark}</p><p className="mt-10 text-sm font-medium">{title}</p><p className="mt-2 text-sm leading-6 text-[#68747b]">{text}</p></div>)}</div></div></Reveal></section>
+      <section id="features" className="border-y border-[#dedbd2] bg-[#edf2ef]"><div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:px-10 lg:py-32"><Reveal><div className="max-w-2xl"><p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#35845d]">The essentials, together</p><h2 className="mt-5 text-4xl font-medium leading-tight tracking-[-0.04em] sm:text-5xl">Less tab-switching.<br />More knowing what’s next.</h2><p className="mt-5 max-w-xl text-base leading-7 text-[#58636a]">A practical workspace for the parts of renting that need your attention every month.</p></div></Reveal><div className="mt-14 grid gap-4 md:grid-cols-3">{features.map(([Icon, number, title, text], index) => <Reveal key={number} delay={index * 100}><article className="group h-full rounded-2xl border border-[#cfdcd3] bg-white/70 p-6 transition-transform duration-300 hover:-translate-y-1 hover:bg-white sm:p-8"><div className="flex items-center justify-between"><span className="text-xs font-semibold tracking-[0.16em] text-[#35845d]">{number}</span><span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#d9f3e4] text-[#35845d]"><Icon size={19} strokeWidth={1.7} /></span></div><h3 className="mt-16 text-2xl font-medium tracking-tight">{title}</h3><p className="mt-3 text-sm leading-6 text-[#58636a]">{text}</p><span className="mt-8 inline-flex items-center text-xs font-semibold text-[#35845d]">See the detail <ArrowRight className="ml-2" size={14} /></span></article></Reveal>)}</div></div></section>
+      <section className="mx-auto grid max-w-7xl items-center gap-16 px-5 py-24 sm:px-8 lg:grid-cols-[1fr_0.9fr] lg:px-10 lg:py-32"><Reveal><div className="relative overflow-hidden rounded-[1.5rem] bg-[#06111c] p-5 sm:p-8"><div className="relative rounded-xl border border-white/10 bg-[#10202c] p-5 text-white"><div className="flex items-center justify-between"><div><p className="text-[10px] uppercase tracking-[0.16em] text-white/45">Rent activity</p><p className="mt-1 text-2xl font-medium">April 2026</p></div><CircleDollarSign className="text-[#ffad69]" size={22} /></div><div className="mt-8 space-y-3">{[['Room 204','Payment received','₹12,500','bg-[#d9f3e4] text-[#35845d]'],['Room 108','Part payment recorded','₹8,000','bg-[#fff0df] text-[#a95e21]'],['Room 302','Rent due tomorrow','₹15,000','bg-white/10 text-white/60']].map(([room,label,amount,badge]) => <div key={room} className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/[0.04] p-3"><span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/10"><FileText size={17} /></span><div className="min-w-0 flex-1"><p className="text-sm font-medium">{room}</p><p className="mt-0.5 truncate text-[11px] text-white/45">{label}</p></div><div className="text-right"><p className="text-sm font-medium">{amount}</p><span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[9px] ${badge}`}>{label.includes('due') ? 'Open' : 'Updated'}</span></div></div>)}</div></div></div></Reveal><Reveal delay={140}><div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#a95e21]">Made for the monthly details</p><h2 className="mt-5 text-4xl font-medium leading-tight tracking-[-0.04em] sm:text-5xl">The small signals<br />add up.</h2><p className="mt-6 text-base leading-7 text-[#58636a]">See what changed, what’s outstanding and where to look next—without turning your records into another full-time job.</p><ul className="mt-8 space-y-4 text-sm text-[#35434a]">{['Clear portfolio and occupancy overview','Full and partial payment records','Outstanding balances you can act on'].map(item => <li key={item} className="flex items-center gap-3"><span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#d9f3e4] text-[#35845d]"><Check size={12} strokeWidth={3} /></span>{item}</li>)}</ul></div></Reveal></section>
+      <section className="border-y border-[#dedbd2] bg-[#f8f3e9]"><div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:px-10 lg:py-32"><Reveal><div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end"><div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#a95e21]">A better fit for the work</p><h2 className="mt-5 max-w-2xl text-4xl font-medium leading-tight tracking-[-0.04em] sm:text-5xl">Less admin than a spreadsheet. More focus than a full suite.</h2></div><p className="max-w-sm text-base leading-7 text-[#58636a]">IKTIS keeps the everyday rental workflow close, legible and ready for the next decision.</p></div><div className="mt-14 overflow-hidden rounded-2xl border border-[#d8cdbd] bg-white"><div className="grid grid-cols-[1.3fr_0.85fr_0.85fr] border-b border-[#dedbd2] bg-[#fffdf8] px-5 py-4 text-xs font-semibold uppercase tracking-[0.12em] text-[#68747b] sm:px-7"><span>What you need</span><span className="text-center">Scattered tools</span><span className="text-center text-[#a95e21]">IKTIS</span></div>{[['Properties and rooms','Separate lists','One portfolio'],['Tenant context','Hard to connect','Attached to the room'],['Partial payments','Manual maths','Balance stays visible'],['Monthly overview','Build it yourself','Ready at a glance']].map(([label,oldValue,newValue]) => <div key={label} className="grid grid-cols-[1.3fr_0.85fr_0.85fr] items-center border-b border-[#eee9df] px-5 py-5 last:border-b-0 sm:px-7"><span className="text-sm font-medium">{label}</span><span className="text-center text-xs text-[#8b9294]">{oldValue}</span><span className="flex items-center justify-center gap-1.5 text-center text-xs font-semibold text-[#35845d]"><Check size={14} />{newValue}</span></div>)}</div></Reveal></div></section>
+      <section id="pricing" className="mx-auto max-w-7xl px-5 py-24 sm:px-8 lg:px-10 lg:py-32"><Reveal><div className="text-center"><p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#a95e21]">Start with less overhead</p><h2 className="mt-5 text-4xl font-medium tracking-[-0.04em] sm:text-5xl">Simple enough to begin today.</h2><p className="mx-auto mt-5 max-w-lg text-base leading-7 text-[#58636a]">Bring your current portfolio. Keep the important records in one place.</p></div><div className="mx-auto mt-14 max-w-md rounded-[1.5rem] border border-[#d8cdbd] bg-white p-7 shadow-[0_20px_60px_rgba(6,17,28,0.06)] sm:p-9"><div className="flex items-start justify-between"><div><p className="text-sm font-semibold text-[#a95e21]">IKTIS workspace</p><p className="mt-3 text-4xl font-medium tracking-tight">Free to start</p></div><span className="rounded-full bg-[#d9f3e4] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#35845d]">No card</span></div><p className="mt-5 text-sm leading-6 text-[#68747b]">The essential tools to bring your properties, tenants and rent activity into focus.</p><ul className="mt-7 space-y-3 text-sm">{['Portfolio and room tracking','Tenant and tenancy records','Monthly charges and payments','Outstanding balance visibility'].map(item => <li key={item} className="flex items-center gap-3"><Check size={16} className="text-[#35845d]" />{item}</li>)}</ul><Link to="/register" className="mt-8 flex items-center justify-center rounded-full bg-[#06111c] px-6 py-3.5 text-sm font-semibold text-white">Create your workspace <ArrowRight className="ml-2" size={16} /></Link></div></Reveal></section>
+      <section id="faq" className="border-y border-[#dedbd2] bg-[#edf2ef]"><div className="mx-auto grid max-w-7xl gap-12 px-5 py-24 sm:px-8 lg:grid-cols-[0.7fr_1.3fr] lg:gap-24 lg:px-10 lg:py-32"><Reveal><div><p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#35845d]">Questions, answered</p><h2 className="mt-5 text-4xl font-medium leading-tight tracking-[-0.04em] sm:text-5xl">A clearer start.</h2><p className="mt-5 max-w-sm text-base leading-7 text-[#58636a]">If you’re keeping track of rent, rooms and people, IKTIS is built for your kind of day.</p></div></Reveal><Reveal delay={120}><div className="divide-y divide-[#cfdcd3] rounded-2xl border border-[#cfdcd3] bg-white/60 px-5 sm:px-7">{faqs.map(([question, answer], index) => <div key={question} className="py-5"><button type="button" onClick={() => setOpenFaq(openFaq === index ? -1 : index)} className="flex w-full items-center justify-between gap-6 text-left text-sm font-semibold"><span>{question}</span>{openFaq === index ? <ChevronUp size={17} /> : <ChevronDown size={17} />}</button>{openFaq === index && <p className="max-w-2xl pt-3 pr-8 text-sm leading-6 text-[#68747b]">{answer}</p>}</div>)}</div></Reveal></div></section>
+      <section className="px-5 py-20 sm:px-8 lg:px-10 lg:py-28"><div className="relative mx-auto max-w-7xl overflow-hidden rounded-[1.5rem] bg-[#ffad69] px-6 py-16 text-center sm:px-10 sm:py-20"><div className="relative"><p className="text-xs font-bold uppercase tracking-[0.18em] text-[#8e4f1d]">Your next month can feel lighter</p><h2 className="mx-auto mt-5 max-w-2xl text-4xl font-medium leading-tight tracking-[-0.04em] text-[#21160e] sm:text-5xl">Put the whole rental picture in one place.</h2><p className="mx-auto mt-5 max-w-lg text-base leading-7 text-[#5f3719]">Start with the homes and tenants you already manage. IKTIS helps you keep the rest clear.</p><Link to="/register" className="mt-8 inline-flex items-center rounded-full bg-[#06111c] px-6 py-3.5 text-sm font-semibold text-white">Create your workspace <ArrowRight className="ml-2" size={16} /></Link></div></div></section>
+    </main>
+    <footer className="border-t border-[#dedbd2] bg-[#f8f3e9]"><div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-10 sm:px-8 md:flex-row md:items-center md:justify-between lg:px-10"><Brand dark /><div className="flex flex-wrap gap-5 text-sm text-[#68747b]"><a href="#features">Product</a><a href="#pricing">Pricing</a><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><span>© {new Date().getFullYear()} IKTIS</span></div></div></footer>
+  </div>;
 }
+export default function LandingPage() { const reduceMotion = useReducedMotion(); const lenisOptions = React.useMemo(() => ({ autoRaf: true, lerp: 0.12, smoothWheel: true, syncTouch: false, anchors: true }), []); if (reduceMotion) return <LandingExperience />; return <ReactLenis root options={lenisOptions}><LandingExperience /></ReactLenis>; }

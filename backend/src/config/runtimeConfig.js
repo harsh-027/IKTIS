@@ -81,6 +81,7 @@ const databaseUrl = nodeEnv === 'test'
   : undefined;
 const resendApiKey = process.env.RESEND_API_KEY?.trim();
 const resendFromEmail = process.env.RESEND_FROM_EMAIL?.trim();
+const googleWebClientId = process.env.GOOGLE_WEB_CLIENT_ID?.trim() || null;
 const passwordRecoveryEnabled = process.env.PASSWORD_RECOVERY_ENABLED?.trim().toLowerCase() === 'true';
 
 export const runtimeConfig = {
@@ -89,6 +90,7 @@ export const runtimeConfig = {
   databaseUrl,
   resendApiKey,
   resendFromEmail,
+  googleWebClientId,
   passwordRecoveryEnabled,
   databaseConnectionLimit: getConnectionLimit(),
   frontendUrl: isProduction
