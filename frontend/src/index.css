@@ -35,6 +35,10 @@ body {
   background-color: var(--color-surface);
 }
 
+.landing-page {
+  font-family: "Comfortaa", "DM Sans", sans-serif;
+}
+
 /* The landing-page preview no longer includes the floating payment toast. */
 [class*="-bottom-7"][class*="-left-7"],
 [class*="max-w-[650px]"] {
@@ -58,6 +62,14 @@ main > section p.text-xs.font-semibold.uppercase + h2 {
 /* Hide the decorative hero pill above the main headline. */
 main > section:first-child div.inline-flex.items-center.gap-2.rounded-full {
   display: none;
+}
+
+/* Use the softer squircle treatment consistently on card surfaces. */
+main .rounded-xl:not(.rounded-full),
+main .rounded-2xl,
+main [class*="rounded-[1rem]"],
+main [class*="rounded-[1.5rem]"] {
+  corner-shape: squircle;
 }
 
 .illustration-image {
@@ -134,39 +146,6 @@ main > section#faq .divide-y {
     height: 9rem;
   }
 
-}
-
-main > section:last-of-type > div {
-  isolation: isolate;
-}
-
-main > section:last-of-type > div::after {
-  position: absolute;
-  top: 50%;
-  right: clamp(-2rem, -1vw, -0.75rem);
-  width: clamp(12rem, 22vw, 20rem);
-  height: clamp(14rem, 28vw, 25rem);
-  background: url('/images/illustrations/IL3.png') center / contain no-repeat;
-  content: '';
-  pointer-events: none;
-  transform: translateY(-50%);
-  z-index: 0;
-}
-
-main > section:last-of-type > div > div {
-  position: relative;
-  z-index: 1;
-}
-
-@media (max-width: 767px) {
-  main > section:last-of-type > div::after {
-    top: auto;
-    right: 1rem;
-    bottom: 0.75rem;
-    width: 8.5rem;
-    height: 10rem;
-    transform: none;
-  }
 }
 
 /* Material Symbols icon helper */

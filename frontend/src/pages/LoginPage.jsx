@@ -50,9 +50,9 @@ export default function LoginPage() {
       title="Sign in"
       glass
       footer={(
-        <p className="text-sm text-white/70">
+        <p className="text-sm text-ink-muted">
           Don&apos;t have an account?{' '}
-          <Link to="/register" className="font-medium text-white hover:underline">Create one</Link>
+          <Link to="/register" className="font-medium text-ink hover:underline">Create one</Link>
         </p>
       )}
     >
@@ -75,22 +75,22 @@ export default function LoginPage() {
           )}
 
           <GoogleSignInButton onCredential={handleGoogleCredential} onError={setError} disabled={isSubmitting} />
-          <div className="my-5 flex items-center gap-3 text-xs text-white/50" aria-hidden="true">
-            <span className="h-px flex-1 bg-white/15" />
+          <div className="my-5 flex items-center gap-3 text-xs text-ink-muted" aria-hidden="true">
+            <span className="h-px flex-1 bg-border-divider" />
             <span>or continue with email</span>
-            <span className="h-px flex-1 bg-white/15" />
+            <span className="h-px flex-1 bg-border-divider" />
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-3">
             <div>
               <label
                 htmlFor="email"
-                className="mb-1.5 block text-sm font-medium text-white"
+                className="sr-only"
               >
                 Email Address
               </label>
               <div className="relative">
-                <span className="material-symbols-outlined absolute left-3.5 top-3 text-[18px] text-white/65 pointer-events-none">
+                <span className="material-symbols-outlined pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px] text-ink-muted">
                   mail
                 </span>
                 <input
@@ -101,7 +101,8 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="landlord@example.com"
-                  className="min-h-11 w-full rounded-lg border border-white/20 bg-white/10 py-2.5 pl-10 pr-4 text-sm text-white placeholder:text-white/50 transition-colors focus:border-white/50 focus:outline-none focus:ring-2 focus:ring-white/20"
+                  aria-label="Email Address"
+                  className="min-h-11 w-full rounded-lg border border-border bg-white py-2.5 pl-10 pr-4 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-primary/40 focus:outline-none focus:ring-2 focus:ring-primary/20"
                 />
               </div>
             </div>
@@ -109,12 +110,12 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="password"
-                className="mb-1.5 block text-sm font-medium text-white"
+                className="sr-only"
               >
                 Password
               </label>
               <div className="relative">
-                <span className="material-symbols-outlined absolute left-3.5 top-3 text-[18px] text-white/65 pointer-events-none">
+                <span className="material-symbols-outlined pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[18px] text-ink-muted">
                   lock
                 </span>
                 <input
@@ -125,13 +126,14 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="min-h-11 w-full rounded-lg border border-white/20 bg-white/10 py-2.5 pl-10 pr-12 text-sm text-white placeholder:text-white/50 transition-colors focus:border-white/50 focus:outline-none focus:ring-2 focus:ring-white/20"
+                  aria-label="Password"
+                  className="min-h-11 w-full rounded-lg border border-border bg-white py-2.5 pl-10 pr-12 text-sm text-ink placeholder:text-ink-muted transition-colors focus:border-primary/40 focus:outline-none focus:ring-2 focus:ring-primary/20"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((visible) => !visible)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2 top-1/2 inline-flex min-h-10 min-w-10 -translate-y-1/2 items-center justify-center rounded-lg text-white/65 hover:bg-white/10 hover:text-white"
+                  className="absolute right-2 top-1/2 inline-flex min-h-10 min-w-10 -translate-y-1/2 items-center justify-center rounded-lg text-ink-muted hover:bg-white hover:text-ink"
                 >
                   <span className="material-symbols-outlined text-[18px]">
                     {showPassword ? 'visibility_off' : 'visibility'}
